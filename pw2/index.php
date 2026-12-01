@@ -16,7 +16,7 @@ try {
     }
 
     $step = 'reading the database configuration';
-    $localConfigPath = __DIR__ . '/pw1-config.php';
+    $localConfigPath = __DIR__ . '/pw2-config.php';
     if (is_file($localConfigPath)) {
         require $localConfigPath;
     }
