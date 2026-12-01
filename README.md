@@ -85,3 +85,34 @@ If you already have a `pw1-config.php` that sets the five `TIMETABLE_DB_*` value
 Upload `pw1/index.php`, `pw1/timetable.sql`, and the updated `pw1/.user.ini` to the site's `pw1` directory. Open the [Student Timetable on Alwaysdata](https://teymur.alwaysdata.net/pw1/index.php). If it returns HTTP 500, check the newest `Student Timetable:` line in the account's `admin/logs/php/php.log`. The browser shows the step that failed, and the PHP log has the detailed reason. [Alwaysdata PHP configuration](https://help.alwaysdata.com/en/docs/web-hosting/languages/php/configuration/)
 
 Submit the two source files and the verified page URL in the Moodle homework section. Keep the private database configuration on Alwaysdata.
+
+## PW3 — Object-oriented MySQLi
+
+### Run locally
+
+1. Enable PHP's `mysqli` extension. Create a database named `ufaz_pw3`, or select an existing database you can write to, then import [products.sql](pw3/products.sql) into it.
+2. The connection defaults to `127.0.0.1:3306`, user `root`, an empty password, and database `ufaz_pw3`. Set `PRODUCTS_DB_HOST`, `PRODUCTS_DB_PORT`, `PRODUCTS_DB_USER`, `PRODUCTS_DB_PASSWORD`, and `PRODUCTS_DB_NAME` in the environment as needed.
+3. Run `php -S 127.0.0.1:8000` from the repository root and open the [product form](http://127.0.0.1:8000/pw3/index.html). The form in `index.html` posts to `index.php`, which handles the submission and displays the stored products.
+
+If your Windows PHP installation has `php_mysqli.dll` in its `ext` directory and has no `php.ini`, use this PowerShell command to load the extension for the local server.
+
+```powershell
+$phpExtensionDir = Join-Path (Split-Path (Get-Command php).Source) 'ext'
+php -d "extension_dir=$phpExtensionDir" -d extension=mysqli -S 127.0.0.1:8000
+```
+
+Enter `50% off O'Reilly "Deluxe" \ Edition` as the product name, `4` as the quantity, and `12.75` as the unit price. After submission, check that the count increases by one and that the name and numbers appear as entered. The successful POST redirects to the list, so refreshing the page does not repeat the insert.
+
+### Object-oriented and procedural calls
+
+[connection.inc.php](pw3/connection.inc.php) creates a `mysqli` connection. In [index.php](pw3/index.php), `prepare()` returns a `mysqli_stmt` for the insert, and `bind_param('sid', ...)` binds a string, integer, and double in placeholder order. The `SELECT` returns a `mysqli_result`, which exposes the row count and fetches the associative rows. The object-oriented style keeps each operation on the connection, statement, or result it acts on. The procedural style passes that same object as the first argument. [PHP MySQLi API styles](https://www.php.net/manual/en/mysqli.quickstart.dual-interface.php)
+
+| Object-oriented                                                      | Procedural                                                                       |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `new mysqli($host, $user, $password, $database, $port)`              | `mysqli_connect($host, $user, $password, $database, $port)`                      |
+| `$mysqliObject->prepare($sql)`                                       | `mysqli_prepare($mysqliObject, $sql)`                                            |
+| `$statement->bind_param('sid', $productName, $quantity, $unitPrice)` | `mysqli_stmt_bind_param($statement, 'sid', $productName, $quantity, $unitPrice)` |
+| `$statement->execute()`                                              | `mysqli_stmt_execute($statement)`                                                |
+| `$mysqliObject->query($sql)`                                         | `mysqli_query($mysqliObject, $sql)`                                              |
+| `$products->num_rows`                                                | `mysqli_num_rows($products)`                                                     |
+| `$products->fetch_assoc()`                                           | `mysqli_fetch_assoc($products)`                                                  |

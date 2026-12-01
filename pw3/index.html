@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add a product</title>
+    <style>
+        body { margin: 0; color: #172536; font: 1rem/1.5 system-ui, sans-serif; }
+        main { max-width: 48rem; margin: auto; padding: 1.5rem; }
+        form { display: grid; gap: 0.75rem; max-width: 24rem; }
+        label { display: grid; gap: 0.25rem; }
+        input, button { padding: 0.4rem; font: inherit; }
+        button { justify-self: start; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Add a product</h1>
+    <form action="index.php" method="post">
+        <label>
+            Product name
+            <input type="text" name="productName" maxlength="255" required>
+        </label>
+        <label>
+            Quantity
+            <input type="number" name="quantity" min="0" max="2147483647" step="1" required>
+        </label>
+        <label>
+            Unit price
+            <input type="number" name="unitPrice" min="0" step="any" required>
+        </label>
+        <button type="submit">Add product</button>
+    </form>
+    <p><a href="index.php">View stored products</a></p>
+</main>
+</body>
+</html>
