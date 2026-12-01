@@ -26,7 +26,7 @@ Create a new database named `ufaz_db_demo` and import the supplied `ufaz_student
 SET SESSION sql_mode = REPLACE(REPLACE(@@SESSION.sql_mode, 'NO_ZERO_DATE', ''), 'NO_ZERO_IN_DATE', '');
 ```
 
-Run [the timetable query](pw2/timetable.sql) in the database's phpMyAdmin SQL tab. Compare the result with `SELECT COUNT(*) FROM lessons;`. On the supplied dataset, phpMyAdmin confirmed **1,799 lessons** and **1,799 query rows**. The three `LEFT JOIN`s use the IDs on each lesson to look up its class, subject, and professor. Each lookup targets a primary key, so it can match at most once. The joins retain the lesson even when a lookup is missing. The query uses `course_date` from the dump and displays the stored duration in hours. Six lessons have a stored duration that differs from the interval between their start and end times.
+Run [the timetable query](pw1/timetable.sql) in the database's phpMyAdmin SQL tab. Compare the result with `SELECT COUNT(*) FROM lessons;`. On the supplied dataset, phpMyAdmin confirmed **1,799 lessons** and **1,799 query rows**. The three `LEFT JOIN`s use the IDs on each lesson to look up its class, subject, and professor. Each lookup targets a primary key, so it can match at most once. The joins retain the lesson even when a lookup is missing. The query uses `course_date` from the dump and displays the stored duration in hours. Six lessons have a stored duration that differs from the interval between their start and end times.
 
 ```mermaid
 erDiagram
@@ -57,14 +57,31 @@ Enable the `mysqli` PHP extension. The page defaults to MySQL on `127.0.0.1:3306
 php -S 127.0.0.1:8000
 ```
 
-Open [Student Timetable on localhost](http://127.0.0.1:8000/pw2/). The script logs PHP errors, selects the database on connection, and uses `utf8mb4` for MySQL traffic. It exits with HTTP 500 on database errors. After a successful query, `mysqli_num_rows()` gives the result count, and `mysqli_fetch_assoc()` supplies each row for the seven-column table. `htmlspecialchars()` escapes the values before they appear in HTML.
+Open [Student Timetable on localhost](http://127.0.0.1:8000/pw1/). The script logs PHP errors, selects the database on connection, and uses `utf8mb4` for MySQL traffic. It exits with HTTP 500 on database errors. After a successful query, `mysqli_num_rows()` gives the result count, and `mysqli_fetch_assoc()` supplies each row for the seven-column table. `htmlspecialchars()` escapes the values before they appear in HTML.
 
 ### 3. DataTables controls
 
 The page loads pinned jQuery and DataTables assets from their CDNs. Click a heading to sort, use the general search to search across the timetable, or combine the fields directly under the headings to narrow the results. The controls also support pagination and page-size selection. [DataTables column search reference](https://datatables.net/examples/core/api/multi_filter.html)
 
-### Alwaysdata and Moodle
+### 4. Alwaysdata and Moodle
 
-Import the supplied dump into a new Alwaysdata MySQL database through phpMyAdmin. Set the `TIMETABLE_DB_*` variables for the PHP site using the values from **Databases → MySQL**. For an Apache site, `SetEnv` directives in a private deployment copy of `.htaccess` can provide the values. [Alwaysdata database settings](https://help.alwaysdata.com/en/docs/web-hosting/databases/mariadb/) · [Apache SetEnv reference](https://httpd.apache.org/docs/2.4/mod/mod_env.html#setenv)
+Select the database in Alwaysdata phpMyAdmin and run `SELECT COUNT(*) FROM lessons;` to confirm the import. If you still need to import the supplied dump, use a new database. Get the server, full database name, and permitted database user from **Databases → MySQL**. [Alwaysdata database settings](https://help.alwaysdata.com/en/docs/web-hosting/databases/mariadb/)
 
-Upload `pw2/index.php` and `pw2/timetable.sql` together in the site's `pw2` directory. Submit both source files and the verified page URL in the Moodle homework section. The intended URL for this repository's site is [https://teymur.alwaysdata.net/pw2/](https://teymur.alwaysdata.net/pw2/).
+Create a private `timetable-db.php` one directory above the site's document root. For a document root of `/home/teymur/www`, use `/home/teymur/timetable-db.php`. Fill it with the values for your database user. Existing `TIMETABLE_DB_*` environment variables override the corresponding file values.
+
+```php
+<?php
+return [
+    'host' => 'mysql-teymur.alwaysdata.net',
+    'port' => 3306,
+    'user' => 'your_mysql_user',
+    'password' => 'your_mysql_password',
+    'name' => 'your_full_mysql_database_name',
+];
+```
+
+If you already have a `pw1-config.php` that sets the five `TIMETABLE_DB_*` values with `putenv()`, keep it beside `index.php`. The page loads it using its own directory. The updated `.user.ini` disables PHP's automatic prepend, which previously tried to open `/pw1-config.php` at the filesystem root. PHP caches `.user.ini` by default for up to five minutes. [PHP `.user.ini` documentation](https://www.php.net/manual/en/configuration.file.per-user.php)
+
+Upload `pw1/index.php`, `pw1/timetable.sql`, and the updated `pw1/.user.ini` to the site's `pw1` directory. Open the [Student Timetable on Alwaysdata](https://teymur.alwaysdata.net/pw1/index.php). If it returns HTTP 500, check the newest `Student Timetable:` line in the account's `admin/logs/php/php.log`. The browser shows the step that failed, and the PHP log has the detailed reason. [Alwaysdata PHP configuration](https://help.alwaysdata.com/en/docs/web-hosting/languages/php/configuration/)
+
+Submit the two source files and the verified page URL in the Moodle homework section. Keep the private database configuration on Alwaysdata.

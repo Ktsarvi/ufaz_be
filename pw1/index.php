@@ -3,38 +3,67 @@ ini_set('log_errors', '1');
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
 
+function databaseSetting($key, $config, $default)
+{
+    $value = getenv('TIMETABLE_DB_' . strtoupper($key));
+    return $value === false ? ($config[$key] ?? $default) : $value;
+}
+
+$step = 'setting up PHP';
 try {
     if (!extension_loaded('mysqli')) {
         throw new RuntimeException('The mysqli extension is required.');
     }
 
+    $step = 'reading the database configuration';
+    $localConfigPath = __DIR__ . '/pw1-config.php';
+    if (is_file($localConfigPath)) {
+        require $localConfigPath;
+    }
+
+    $dbConfig = [];
+    $documentRoot = rtrim($_SERVER['DOCUMENT_ROOT'] ?? '', '/\\');
+    if ($documentRoot !== '') {
+        $configPath = dirname($documentRoot) . '/timetable-db.php';
+        if (is_file($configPath)) {
+            $dbConfig = require $configPath;
+            if (!is_array($dbConfig)) {
+                throw new RuntimeException('timetable-db.php must return an array.');
+            }
+        }
+    }
+
+    $step = 'connecting to MySQL';
     // Report mysqli errors as exceptions in both PHP 7 and PHP 8.
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     $connection = mysqli_connect(
-        getenv('TIMETABLE_DB_HOST') ?: '127.0.0.1',
-        getenv('TIMETABLE_DB_USER') ?: 'root',
-        (string) getenv('TIMETABLE_DB_PASSWORD'),
-        getenv('TIMETABLE_DB_NAME') ?: 'ufaz_db_demo',
-        (int) (getenv('TIMETABLE_DB_PORT') ?: 3306)
+        databaseSetting('host', $dbConfig, '127.0.0.1'),
+        databaseSetting('user', $dbConfig, 'root'),
+        databaseSetting('password', $dbConfig, ''),
+        databaseSetting('name', $dbConfig, 'ufaz_db_demo'),
+        (int) databaseSetting('port', $dbConfig, 3306)
     );
+    $step = 'setting the database encoding';
     mysqli_set_charset($connection, 'utf8mb4');
 
+    $step = 'reading the timetable SQL file';
     $sql = file_get_contents(__DIR__ . '/timetable.sql');
     if ($sql === false) {
         throw new RuntimeException('The timetable query could not be read.');
     }
 
+    $step = 'querying the lessons';
     $lessons = mysqli_query($connection, $sql);
     $returnedRows = mysqli_num_rows($lessons);
 
     $lessonCountResult = mysqli_query($connection, 'SELECT COUNT(*) FROM lessons');
     $lessonCount = (int) mysqli_fetch_row($lessonCountResult)[0];
     mysqli_free_result($lessonCountResult);
-} catch (RuntimeException $error) {
-    error_log('Student Timetable: ' . $error->getMessage());
+} catch (Throwable $error) {
+    error_log('Student Timetable: Error while ' . $step . '. ' . $error->getMessage());
     http_response_code(500);
     header('Content-Type: text/plain; charset=UTF-8');
-    exit('The student timetable could not be loaded.');
+    exit('The student timetable could not be loaded. Error while ' . $step . '.');
 }
 
 function escape($value)
