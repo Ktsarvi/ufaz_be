@@ -1,0 +1,27 @@
+{
+  "name": "ufaz_be",
+  "version": "1.0.0",
+  "description": "PW1 Part A customer REST API",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ktsarvi/ufaz_be.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Ktsarvi/ufaz_be/issues"
+  },
+  "homepage": "https://github.com/Ktsarvi/ufaz_be#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "morgan": "^1.12.1"
+  }
+}

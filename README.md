@@ -88,6 +88,31 @@ Upload `pw1/index.php`, `pw1/timetable.sql`, and `pw1/.user.ini` to the site's `
 
 Submit the two source files and the verified page URL in the Moodle homework section. Keep the private database configuration on Alwaysdata.
 
+## PW1 Part A — Customer REST API
+
+Run `npm ci` and `npm run start` from the repository root. Morgan logs requests in the terminal during development.
+
+| GET path | Expected response |
+| --- | --- |
+| `/` | `Main Route /` as plain text |
+| `/api/customers/` | `/api/customers/ Route` as plain text |
+| `/api/customers/1` | Customer 1 as JSON |
+| `/api/customers/100` | `404` with `Customer_id 100 not found` as plain text |
+| `/api/customers/abc` | `400` with a JSON error |
+
+Use `http://localhost:3000` for these requests. The supplied customer records live in `src/db/data-customers.js`. The lookup route lives in `src/routes/findOneCustomerFromJSONfile.js`, and `src/models/` is reserved for Sequelize.
+
+## PW1 Part B — Express on Alwaysdata
+
+Run `cd my-app`, `npm ci`, and `npm start`, then open `http://localhost:3000/`. Both `/` and `/node1` should display `Bonjour Alwaysdata !`. Stop Part A first to free port 3000.
+
+`package.json` declares the dependencies and start command. `package-lock.json` records the resolved versions, and `node_modules/` holds the installed packages. The app uses CommonJS with `"type": "commonjs"` and `const express = require('express');`. To try the ES module version, change `type` to `module` and use `import express from 'express';`.
+
+1. Upload `my-app/app.js`, `my-app/package.json`, and `my-app/package-lock.json` via SFTP or FTPS to `/home/teymur/my-app`. Transfer only those files. [Alwaysdata SFTP documentation](https://help.alwaysdata.com/en/docs/web-hosting/remote-access/sftp/)
+2. Connect with `ssh teymur@ssh-teymur.alwaysdata.net`, then run `cd ~/my-app` and `npm install`. [Alwaysdata SSH documentation](https://help.alwaysdata.com/en/docs/web-hosting/remote-access/ssh/)
+3. In **Web → Sites**, add a **Node.js** site with address `teymur.alwaysdata.net/node1`, command `node /home/teymur/my-app/app.js`, and working directory `/home/teymur/my-app`. The app uses the host and port Alwaysdata supplies. [Alwaysdata Node.js configuration](https://help.alwaysdata.com/en/docs/web-hosting/languages/nodejs/configuration/)
+4. Save and start or restart the site, then verify [the deployed `/node1` page](https://teymur.alwaysdata.net/node1) shows `Bonjour Alwaysdata !`.
+
 ## PW3 — Object-oriented MySQLi
 
 ### Run locally
