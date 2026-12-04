@@ -113,6 +113,29 @@ Run `cd my-app`, `npm ci`, and `npm start`, then open `http://localhost:3000/`. 
 3. In **Web → Sites**, add a **Node.js** site with address `teymur.alwaysdata.net/node1`, command `node /home/teymur/my-app/app.js`, and working directory `/home/teymur/my-app`. The app uses the host and port Alwaysdata supplies. [Alwaysdata Node.js configuration](https://help.alwaysdata.com/en/docs/web-hosting/languages/nodejs/configuration/)
 4. Save and start or restart the site, then verify [the deployed `/node1` page](https://teymur.alwaysdata.net/node1) shows `Bonjour Alwaysdata !`.
 
+## MongoDB customer API
+
+This lab reads from the `ecommerce.customers` collection. In Atlas Data Explorer, use **Add Data → Insert Document**, switch to JSON mode, and paste the array from `ecommerce.customers.json`. The collection should show 10 documents. [Atlas insert guide](https://www.mongodb.com/docs/atlas/atlas-ui/documents/#insert-documents)
+
+From the repository root in PowerShell, prepare the project's local configuration.
+
+```powershell
+cd mongodb-api
+npm ci
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Open `.env` and replace the placeholder `MONGODB_URI` with the connection string from **Atlas → Connect → Drivers**, using your database user's credentials. Keep `.env` local. Set `PORT=3001` if the PW1 app is already running on port 3000. [Atlas connection guide](https://www.mongodb.com/docs/atlas/driver-connection/)
+
+Run `npm start` or use `npm run dev` to restart automatically on code changes. The API waits for MongoDB before it starts listening.
+
+| GET path on `http://localhost:3000` | Expected response |
+| --- | --- |
+| `/` | `{ "message": "API is running" }` |
+| `/api/customers` | All 10 customers as a JSON array |
+| `/api/customers?customer_id=1` | Delly Walford as a JSON object |
+| `/api/customers/65bd5591b160156bd9b9f220` | The same customer by MongoDB `_id` |
+
 ## PW3 — Object-oriented MySQLi
 
 ### Run locally
